@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Profile | Scholarship Tracker{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+
+                    <h2 class="mb-4">Administrator Profile</h2>
+
+                    <div class="mb-3">
+                        <strong>Username:</strong>
+                        <p>{{ request.user.username }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Full Name:</strong>
+                        <p>{{ request.user.get_full_name|default:request.user.username }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Email Address:</strong>
+                        <p>{{ request.user.email|default:"Not provided" }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Account Type:</strong>
+                        <p>Administrator</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Staff Status:</strong>
+                        <p>
+                            {% if request.user.is_staff %}
+                                Active
+                            {% else %}
+                                Superuser
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <hr>
+
+                    <a href="{% url 'admin_dashboard' %}"
+                       class="btn btn-primary">
+                        Back to Admin Dashboard
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

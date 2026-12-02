@@ -1,0 +1,106 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Scholarship | Scholarship Tracker{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+
+                    <h2 class="text-danger mb-3">
+                        Delete Scholarship
+                    </h2>
+
+                    <p>
+                        Are you sure you want to delete
+                        <strong>{{ scholarship.name }}</strong>?
+                    </p>
+
+                    <div class="alert alert-warning">
+                        <strong>Warning:</strong>
+                        Deleting this scholarship will also delete
+                        its associated applications and uploaded
+                        application documents.
+                    </div>
+
+                    <div id="responseMessage"></div>
+
+                    <form id="deleteScholarshipForm" method="POST">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-danger"
+                                id="deleteButton">
+                            Yes, Delete Scholarship
+                        </button>
+
+                        <a href="{% url 'admin_dashboard' %}"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("deleteScholarshipForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    if (!confirm("Are you sure you want to permanently delete this scholarship?")) {
+        return;
+    }
+
+    const form = this;
+    const button = document.getElementById("deleteButton");
+    const responseMessage = document.getElementById("responseMessage");
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    fetch(window.location.href, {
+        method: "POST",
+        body: new FormData(form),
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    })
+    .then(response => response.json().then(data => ({
+        status: response.status,
+        data: data
+    })))
+    .then(result => {
+        if (result.data.success) {
+            form.style.display = "none";
+
+            responseMessage.innerHTML =
+                '<div class="alert alert-success">' +
+                result.data.message +
+                '</div>' +
+                '<a href="{% url "admin_dashboard" %}" class="btn btn-primary">' +
+                'Back to Admin Dashboard' +
+                '</a>';
+        } else {
+            throw new Error("Unable to delete scholarship.");
+        }
+    })
+    .catch(error => {
+        responseMessage.innerHTML =
+            '<div class="alert alert-danger">' +
+            error.message +
+            '</div>';
+
+        button.disabled = false;
+        button.textContent = "Yes, Delete Scholarship";
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My Applications{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h1 class="mb-4">My Applications</h1>
+    {% if applications %}
+    <div class="table-responsive"><table class="table table-striped table-bordered align-middle">
+        <thead><tr><th>Scholarship</th><th>Applied On</th><th>Status</th><th>Documents</th><th>Review Remarks / Rejection Reason</th></tr></thead>
+        <tbody>{% for app in applications %}<tr>
+            <td>{{ app.scholarship.name }}</td><td>{{ app.applied_at|date:"d/m/Y" }}</td>
+            <td><span class="badge {% if app.status == 'Approved' %}bg-success{% elif app.status == 'Rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ app.status }}</span></td>
+            <td>{% for doc in app.documents.all %}<a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.get_document_name_display }}</a><br>{% empty %}No documents{% endfor %}
+                {% if app.status != "Rejected" %}<a class="btn btn-sm btn-outline-primary mt-2" href="{% url 'upload_document' app.id %}">Upload Supporting Document</a>{% endif %}
+            </td>
+            <td>{% if app.status == "Rejected" %}<span class="text-danger fw-semibold">Reason for rejection:</span><br>{{ app.remarks|default:"No reason was provided by the administrator." }}{% else %}{{ app.remarks|default:"—" }}{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="alert alert-info">You have not submitted any applications yet.</div>{% endif %}
+</div>
+{% endblock %}

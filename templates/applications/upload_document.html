@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Upload Document{% endblock %}
+{% block content %}<div class="row justify-content-center"><div class="col-md-7"><div class="card p-4"><h2>Upload Supporting Document</h2><p>{{ application.scholarship.name }}</p><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Upload Document</button></form></div></div></div>{% endblock %}

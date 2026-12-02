@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+
+        <div class="card p-4 shadow-sm">
+
+            <h2 class="mb-1">Student Profile</h2>
+
+            <p class="text-secondary">
+                Complete your personal, educational and financial details.
+            </p>
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  id="profileForm">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <!-- PERSONAL INFORMATION -->
+                    {% if field.name == "full_name" %}
+                        <h5 class="section-title">
+                            Personal Information
+                        </h5>
+                    {% endif %}
+
+
+                    <!-- CURRENT EDUCATIONAL INFORMATION -->
+                    {% if field.name == "education_level" %}
+                        <hr>
+                        <h5 class="section-title">
+                            Current Educational Information
+                        </h5>
+                    {% endif %}
+
+
+                    <!-- ACADEMIC QUALIFICATIONS -->
+                    {% if field.name == "tenth_grade" %}
+                        <hr>
+                        <h5 class="section-title">
+                            Academic Qualifications
+                        </h5>
+
+                        <p class="text-secondary small">
+                            Provide your academic grades and upload
+                            the corresponding marks cards. Your Bachelor's
+                            grade is used for scholarship minimum-percentage eligibility.
+                        </p>
+
+                        <h6 class="mt-3 text-primary">
+                            1. 10th Standard
+                        </h6>
+                    {% endif %}
+
+
+                    {% if field.name == "twelfth_grade" %}
+                        <hr>
+                        <h6 class="text-primary">
+                            2. 12th Standard
+                        </h6>
+                    {% endif %}
+
+
+                    {% if field.name == "bachelors_grade" %}
+                        <hr>
+                        <h6 class="text-primary">
+                            3. Bachelor's Degree
+                        </h6>
+                    {% endif %}
+
+
+                    <!-- FINANCIAL INFORMATION -->
+                    {% if field.name == "annual_family_income" %}
+                        <hr>
+                        <h5 class="section-title">
+                            Financial Information
+                        </h5>
+                    {% endif %}
+
+
+                    <!-- FIELD DISPLAY -->
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold"
+                               for="{{ field.id_for_label }}">
+
+                            {{ field.label }}
+
+                        </label>
+
+                        {{ field }}
+
+                        <!-- INCOME HELP TEXT -->
+                        {% if field.name == "annual_family_income" %}
+                            <div class="form-text">
+                                Enter annual family income in Lakhs Per Annum (LPA).
+                                Example: ₹3,50,000 = 3.50 LPA.
+                            </div>
+                        {% endif %}
+
+
+                        <!-- MARKS CARD UPLOAD HELP -->
+                        {% if "marks_card" in field.name or field.name == "identity_proof" %}
+                            <div class="form-text">
+                                Accepted formats: PDF, JPG, JPEG and PNG.
+                                Maximum file size: 5 MB.
+                            </div>
+
+                            {% if field.value %}
+                                <div class="small mt-2">
+                                    <span class="text-success">
+                                        Existing marks card:
+                                    </span>
+
+                                    <a href="{{ field.value.url }}"
+                                       target="_blank"
+                                       rel="noopener">
+                                        View uploaded document
+                                    </a>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+
+                        <!-- GENERAL HELP TEXT -->
+                        {% if field.help_text %}
+                            <div class="form-text">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+
+                        <!-- VALIDATION ERRORS -->
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <!-- AJAX RESPONSE -->
+                <div id="profileResult"></div>
+
+
+                <!-- SAVE BUTTON -->
+                <button type="submit"
+                        class="btn btn-primary w-100"
+                        id="saveProfileBtn">
+
+                    Save Profile
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.getElementById('profileForm').addEventListener(
+    'submit',
+    async function(e) {
+
+        e.preventDefault();
+
+        const form = e.currentTarget;
+
+        const result = document.getElementById('profileResult');
+
+        const button = document.getElementById('saveProfileBtn');
+
+        button.disabled = true;
+
+        button.textContent = 'Saving...';
+
+        result.innerHTML = '';
+
+        try {
+
+            const response = await fetch(location.href, {
+
+                method: 'POST',
+
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+
+                body: new FormData(form)
+
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+
+                result.innerHTML =
+                    '<div class="alert alert-success">' +
+                    'Profile saved successfully! ' +
+                    (data.message || '') +
+                    '</div>';
+
+            }
+
+            else {
+
+                const alert = document.createElement('div');
+
+                alert.className = 'alert alert-danger';
+
+                const heading = document.createElement('strong');
+
+                heading.textContent =
+                    'Please correct the following errors:';
+
+                alert.appendChild(heading);
+
+                const list = document.createElement('ul');
+
+                if (data.errors) {
+
+                    for (const field in data.errors) {
+
+                        data.errors[field].forEach(error => {
+
+                            const item = document.createElement('li');
+
+                            item.textContent = field + ': ' +
+                                (error.message || error);
+
+                            list.appendChild(item);
+
+                        });
+
+                    }
+
+                } else {
+
+                    const item = document.createElement('li');
+
+                    item.textContent =
+                        'Unable to save your profile.';
+
+                    list.appendChild(item);
+
+                }
+
+                alert.appendChild(list);
+
+                result.appendChild(alert);
+
+            }
+
+        }
+
+        catch (error) {
+
+            result.innerHTML =
+                '<div class="alert alert-danger">' +
+                'An unexpected error occurred. Please try again.' +
+                '</div>';
+
+        }
+
+        finally {
+
+            button.disabled = false;
+
+            button.textContent = 'Save Profile';
+
+        }
+
+    }
+);
+
+</script>
+
+{% endblock %}

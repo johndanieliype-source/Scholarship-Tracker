@@ -1,0 +1,20 @@
+Scholarship Tracker updates
+
+1. Date entry and display now use DD/MM/YYYY for student date of birth,
+   scholarship deadlines, and displayed application/scholarship dates.
+2. ScholarshipForm explains that Eligible Course is the course supported by
+   the scholarship and gives examples.
+3. The CGPA-to-percentage and level-based eligibility logic is included.
+
+Important:
+- This archive intentionally does NOT include db.sqlite3 or database backups.
+- Keep your existing db.sqlite3. Your portal.0010 migration was already applied.
+- On Windows, activate your existing virtual environment from the project folder:
+      .\\venv\\Scripts\\activate
+  If you do not have a virtual environment yet:
+      python -m venv venv
+      .\\venv\\Scripts\\activate
+      python -m pip install -r requirements.txt
+- Then run:
+      python manage.py check
+      python manage.py runserver

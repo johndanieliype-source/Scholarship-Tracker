@@ -1,0 +1,138 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Scholarship | Scholarship Tracker{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+
+                    <h2 class="mb-2">Edit Scholarship</h2>
+                    <p class="text-muted">{{ scholarship.name }}</p>
+
+                    <div id="responseMessage"></div>
+
+                    <form id="editScholarshipForm" method="POST">
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}"
+                                       class="form-label">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                <div class="text-danger small field-error"
+                                     data-field="{{ field.name }}"></div>
+
+                                {% if field.help_text %}
+                                    <div class="form-text">
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="mb-3" id="nonFieldErrors"></div>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                id="saveButton">
+                            Save Changes
+                        </button>
+
+                        <a href="{% url 'admin_dashboard' %}"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("editScholarshipForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const button = document.getElementById("saveButton");
+    const responseMessage = document.getElementById("responseMessage");
+
+    document.querySelectorAll(".field-error").forEach(error => {
+        error.textContent = "";
+    });
+
+    document.getElementById("nonFieldErrors").innerHTML = "";
+    responseMessage.innerHTML = "";
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    fetch(window.location.href, {
+        method: "POST",
+        body: new FormData(form),
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    })
+    .then(response => response.json().then(data => ({
+        status: response.status,
+        data: data
+    })))
+    .then(result => {
+        if (result.data.success) {
+            responseMessage.innerHTML =
+                '<div class="alert alert-success">' +
+                result.data.message +
+                '</div>';
+
+            button.textContent = "Saved Successfully";
+        } else {
+            displayErrors(result.data.errors);
+            button.disabled = false;
+            button.textContent = "Save Changes";
+        }
+    })
+    .catch(() => {
+        responseMessage.innerHTML =
+            '<div class="alert alert-danger">' +
+            'Something went wrong. Please try again.' +
+            '</div>';
+
+        button.disabled = false;
+        button.textContent = "Save Changes";
+    });
+});
+
+function displayErrors(errors) {
+    for (const field in errors) {
+        const messages = errors[field].map(error => error.message).join(" ");
+
+        if (field === "__all__") {
+            document.getElementById("nonFieldErrors").innerHTML =
+                '<div class="alert alert-danger">' + messages + '</div>';
+            continue;
+        }
+
+        const errorElement = document.querySelector(
+            '.field-error[data-field="' + field + '"]'
+        );
+
+        if (errorElement) {
+            errorElement.textContent = messages;
+        }
+    }
+}
+</script>
+{% endblock %}

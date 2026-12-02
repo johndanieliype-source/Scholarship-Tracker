@@ -1,0 +1,5 @@
+body { background: #f7f9fc; min-height: 100vh; }
+.card { border: 0; border-radius: 1rem; box-shadow: 0 4px 18px rgba(20,40,80,.06); }
+.hero { background: linear-gradient(135deg,#eaf2ff,#ffffff); }
+.section-title { color: #0d6efd; margin: 1rem 0; }
+.form-control, .form-select { padding: .65rem .8rem; }

@@ -1,0 +1,12 @@
+Updates in this version
+=======================
+
+1. Removed the Master's admit card upload from the student profile form and removed the corresponding StdProfile model field. Migration 0016 removes the old database column.
+2. Master's scholarship applications now request exactly one document: the Master's course admit card OR Master's student ID card. The uploaded file is stored as Master's Admit Card / ID Card.
+3. Bachelor's scholarship applications continue to request the Bachelor's marks card and identity proof.
+4. The student applications dashboard now includes rejected applications and displays the administrator's rejection remarks/reason.
+5. Rejected application records are retained as history. They are excluded from the active-application duplicate check, so they do not prevent a new application. Pending/Approved applications still prevent duplicates unless the saved student profile has changed.
+
+After replacing the project files, activate the project's virtual environment and run:
+    python manage.py migrate
+    python manage.py check

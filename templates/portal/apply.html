@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+
+{% block title %}Apply for Scholarship{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Scholarship Application Form</h3>
+        </div>
+
+        <div class="card-body">
+
+            <h4>{{ scholarship.name }}</h4>
+
+            <p>
+                <strong>Scholarship Level:</strong>
+                {{ scholarship.get_scholarship_level_display }}
+            </p>
+
+            <p>
+                <strong>Applicant:</strong>
+                {{ student.full_name }}
+            </p>
+
+            <hr>
+
+            <h5 class="mb-3">Required Documents</h5>
+
+            <div class="alert alert-info">
+                <strong>Course Admission Proof or Course ID Card</strong>
+
+                <p class="mb-0 mt-2">
+                    Upload either your course admission letter/admit card
+                    or your course ID card.
+
+                    This document is mandatory for every scholarship
+                    application, whether Bachelor's or Master's.
+                </p>
+            </div>
+
+            {% if scholarship.scholarship_level == "BACHELORS" %}
+                <div class="alert alert-secondary">
+                    <strong>Bachelor's Supporting Documents</strong>
+
+                    <p class="mb-0 mt-2">
+                        Your Bachelor's marks card and general identity
+                        proof will be taken from your saved student profile.
+                        You do not need to upload them again here.
+                    </p>
+                </div>
+            {% endif %}
+
+            {% if scholarship.scholarship_level == "MASTERS" %}
+                <div class="alert alert-secondary">
+                    <strong>Master's Supporting Documents</strong>
+
+                    <p class="mb-0 mt-2">
+                        Upload your Master's course admission proof
+                        or Master's course ID card here.
+                        Only one document is required.
+                    </p>
+                </div>
+            {% endif %}
+
+            <p class="text-muted">
+                Accepted formats: PDF, JPG, JPEG and PNG.
+                Maximum file size: 5 MB.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-bold"
+                               for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="form-text">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Application
+                </button>
+
+                <a href="{% url 'scholarship_detail' scholarship.id %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

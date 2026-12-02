@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+
+{% block title %}Application Management{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between">
+    <h1>Application Management</h1>
+    <a class="btn btn-success" href="{% url 'export_applications_csv' %}">Export CSV</a>
+</div>
+
+<form method="get" class="row g-2 my-3">
+    <div class="col-md-4">
+        <input class="form-control" name="student"
+               placeholder="Search student" value="{{ student_search }}">
+    </div>
+
+    <div class="col-md-4">
+        <input class="form-control" name="scholarship"
+               placeholder="Search scholarship" value="{{ scholarship_search }}">
+    </div>
+
+    <div class="col-md-2">
+        <select class="form-select" name="status">
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">Filter</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Scholarship</th>
+                <th>Applied</th>
+                <th>Status</th>
+                <th>Documents</th>
+                <th>Review</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for app in applications %}
+                <tr>
+                    <td>{{ app.student.full_name }}</td>
+                    <td>{{ app.scholarship.name }}</td>
+                    <td>{{ app.applied_at|date:"d/m/Y" }}</td>
+                    <td>{{ app.status }}</td>
+
+                    <td>
+                        {% for doc in app.documents.all %}
+                            <a href="{{ doc.file.url }}" target="_blank">
+                                {{ doc.get_document_name_display }}
+                            </a><br>
+                        {% empty %}
+                            None
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        <form method="post" action="{% url 'review_application' app.id %}">
+                            {% csrf_token %}
+
+                            <select name="status" class="form-select form-select-sm mb-1">
+                                <option value="Pending" {% if app.status == "Pending" %}selected{% endif %}>Pending</option>
+                                <option value="Approved" {% if app.status == "Approved" %}selected{% endif %}>Approved</option>
+                                <option value="Rejected" {% if app.status == "Rejected" %}selected{% endif %}>Rejected</option>
+                            </select>
+
+                            <textarea name="remarks"
+                                      class="form-control form-control-sm mb-1"
+                                      placeholder="Remarks">{{ app.remarks }}</textarea>
+
+                            <button class="btn btn-sm btn-primary">Save</button>
+                        </form>
+                    </td>
+                </tr>
+
+            {% empty %}
+                <tr>
+                    <td colspan="6">No applications found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<nav>
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}&student={{ student_search }}&scholarship={{ scholarship_search }}&status={{ status_filter }}">
+                    Previous
+                </a>
+            </li>
+        {% endif %}
+
+        <li class="page-item disabled">
+            <span class="page-link">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}&student={{ student_search }}&scholarship={{ scholarship_search }}&status={{ status_filter }}">
+                    Next
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+
+{% endblock %}

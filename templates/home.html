@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Home | Scholarship Tracker{% endblock %}
+{% block content %}
+<section class="p-5 rounded-4 hero">
+<h1 class="display-5 fw-bold">Find scholarships that match your profile.</h1>
+<p class="lead">Track opportunities, check eligibility and submit applications with supporting documents.</p>
+<a class="btn btn-primary btn-lg" href="{% url 'scholarship_list' %}">Explore Scholarships</a>
+{% if not user.is_authenticated %}<a class="btn btn-outline-primary btn-lg ms-2" href="{% url 'register' %}">Create Account</a>{% endif %}
+</section>
+{% endblock %}
