@@ -29,8 +29,6 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000/
 
-Admin: http://127.0.0.1:8000/staff/dashboard/
-
 ## Important
 This is a fresh reconstruction, not a copy of the local project folder. It does not contain your existing SQLite database, student accounts, scholarship records, uploaded documents, or any unshared custom styling/data. Create a superuser and add scholarship records through Django admin after migrating.
 
